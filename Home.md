@@ -115,7 +115,6 @@
   - assignedAt: date (8 bytes)
   - removedAt: date | null (8 bytes)
   - status: string enum (~32 bytes) (`assigned`, `working`, `completed`, `removed`)
-
 - **type**: string enum (~32 bytes) (`patrol`, `inspection`, `transport`, `custom`)
 - **taskStatus**: string enum (~32 bytes) (`active`, `paused`, `completed`, `cancelled`, `failed`)
 - **plannedRoute**
@@ -126,7 +125,6 @@
 - **updatedAt**: date (8 bytes)
 
 *Итого*: Task  ≈ 248 + 60*10 + 8 * 250 = 2848 (пусть 10 роботов на миссию, маршрут из 250 точек)
-
 
 #### Индексы
   * `(groupId ASC, taskStatus ASC)`
@@ -146,11 +144,11 @@
 - **maxY**: int (4 bytes)
 - **name**: string (~128 bytes)
 - **active**: bool (~1 byte)
-
 - **createdAt**: date (8 bytes)
 - **updatedAt**: date (8 bytes)
 
 *Итого*: Obstacle ≈ 205 + 160 = 365 bytes (Пусть средний полигон = 20 вершин)
+
 #### Индексы
   - `(minX ASC, maxX ASC, minY ASC, maxY ASC)`
 
