@@ -1,6 +1,7 @@
 # Нереляционная модель
 
 ## Описание назначений коллекций, типов данных и оценка памяти полей
+
 ---
 
 ### 1. Robots
@@ -28,6 +29,7 @@
 
 #### Индексы
 - `(lastKnownPosition.x ASC, lastKnownPosition.y ASC)`
+
 ---
 
 ### 2. Groups
@@ -104,35 +106,26 @@
 Коллекция задач, назначаемых группам и роботам.
 
 #### Поля
-* **_id**: ObjectId (12 bytes)
-* **name**: string (~128 bytes)
-* **groupId**: ObjectId (12 bytes)
-* **groupName**: string (128 bytes)
-* **executionRobots**: array of objects (~variable)
+- **_id**: ObjectId (12 bytes)
+- **name**: string (~128 bytes)
+- **groupId**: ObjectId (12 bytes)
+- **groupName**: string (128 bytes)
+- **executionRobots**: array of objects (~variable)
 Каждый элемент:
-  * robotId: ObjectId (12 bytes)
-  * assignedAt: date (8 bytes)
-  * removedAt: date | null (8 bytes)
-  * status: string enum (~32 bytes)
-    (`assigned`, `working`, `completed`, `removed`)
+  - robotId: ObjectId (12 bytes)
+  - assignedAt: date (8 bytes)
+  - removedAt: date | null (8 bytes)
+  - status: string enum (~32 bytes) (`assigned`, `working`, `completed`, `removed`)
 
-* **type**: string enum (~32 bytes)
-  (`patrol`, `inspection`, `transport`, `custom`)
+- **type**: string enum (~32 bytes) (`patrol`, `inspection`, `transport`, `custom`)
+- **taskStatus**: string enum (~32 bytes) (`active`, `paused`, `completed`, `cancelled`, `failed`)
+- **plannedRoute**
+  - points: array of [int, int] (8 bytes per point)
+- **startTime**: date (8 bytes)
+- **endTime**: date | null (8 bytes)
+- **createdAt**: date (8 bytes)
+- **updatedAt**: date (8 bytes)
 
-* **taskStatus**: string enum (~32 bytes)
-  `active`, `paused`, `completed`, `cancelled`, `failed`)
-
-* **plannedRoute**
-
-  * points: array of [int, int] (8 bytes per point)
-
-* **startTime**: date (8 bytes)
-
-* **endTime**: date | null (8 bytes)
-
-* **createdAt**: date (8 bytes)
-
-* **updatedAt**: date (8 bytes)
 *Итого*: Task  ≈ 248 + 60*10 + 8 * 250 = 2848 (пусть 10 роботов на миссию, маршрут из 250 точек)
 
 
@@ -146,23 +139,21 @@
 Коллекция препятствий (зоны, полигоны, bounding boxes).
 
 #### Поля
-* **_id**: ObjectId (12 bytes)
-* **points**: array of [int, int] (8 bytes per point)
+- **_id**: ObjectId (12 bytes)
+- **points**: array of [int, int] (8 bytes per point)
+- **minX**: int (4 bytes)
+- **maxX**: int (4 bytes)
+- **minY**: int (4 bytes)
+- **maxY**: int (4 bytes)
+- **name**: string (~128 bytes)
+- **active**: bool (~1 byte)
 
-* **minX**: int (4 bytes)
-* **maxX**: int (4 bytes)
-* **minY**: int (4 bytes)
-* **maxY**: int (4 bytes)
+- **createdAt**: date (8 bytes)
+- **updatedAt**: date (8 bytes)
 
-* **name**: string (~128 bytes)
-* **active**: bool (~1 byte)
-
-* **createdAt**: date (8 bytes)
-
-* **updatedAt**: date (8 bytes)
 *Итого*: Obstacle ≈ 205 + 160 = 365 bytes (Пусть средний полигон = 20 вершин)
 #### Индексы
-  * `(minX ASC, maxX ASC, minY ASC, maxY ASC)`
+  - `(minX ASC, maxX ASC, minY ASC, maxY ASC)`
 
 ---
 
@@ -170,25 +161,24 @@
 
 Коллекция визуальных логов (ссылки на GridFS + координаты наблюдения).
 
-#$## Поля
-* **_id**: ObjectId (12 bytes)
-* **robotId**: ObjectId (12 bytes)
-* **taskId**: ObjectId | null (12 bytes)
-* **gridFsFileId**: ObjectId (12 bytes)
-* **timestamp**: date (8 bytes)
-* **position**
-  * x: int (4 bytes)
-  * y: int (4 bytes)
-* **description**: string (~256 bytes)
-* **createdAt**: date (8 bytes)
+#### Поля
+- **_id**: ObjectId (12 bytes)
+- **robotId**: ObjectId (12 bytes)
+- **taskId**: ObjectId | null (12 bytes)
+- **gridFsFileId**: ObjectId (12 bytes)
+- **timestamp**: date (8 bytes)
+- **position**
+  - x: int (4 bytes)
+  - y: int (4 bytes)
+- **description**: string (~256 bytes)
+- **createdAt**: date (8 bytes)
 *Итого*: Metadata ≈ 349 bytes
 
 #### Индексы
-
-* `(robotId ASC)`
-* `(timestamp DESC)`
-* `(position.x ASC, position.y ASC)`
-* `(gridFsFileId ASC)`
+- `(robotId ASC)`
+- `(timestamp DESC)`
+- `(position.x ASC, position.y ASC)`
+- `(gridFsFileId ASC)`
 
 ---
 
@@ -196,28 +186,28 @@
 
 Используется для хранения бинарных данных (изображений).
 
-### Структура
+#### Структура
 
 MongoDB создаёт две коллекции:
 
-* `fs.files`
-* `fs.chunks`
+- `fs.files`
+- `fs.chunks`
 
-#### Метаданные файла (`fs.files`)
+#### fs.files
 
-* **length**: int64 (8 bytes)
-* **chunkSize**: int32 (4 bytes)
-* **uploadDate**: date (8 bytes)
-* **filename**: string (~128 bytes)
-* **metadata**: object (variable)
+- **length**: int64 (8 bytes)
+- **chunkSize**: int32 (4 bytes)
+- **uploadDate**: date (8 bytes)
+- **filename**: string (~128 bytes)
+- **metadata**: object (variable)
 
 *Итого*: ≈ 1MB
 
-#### chunks
+#### fs.chunks
 
-* **files_id**: ObjectId (12 bytes)
-* **n**: int32 (4 bytes)
-* **data**: binary (chunkSize, обычно 255KB)
+- **files_id**: ObjectId (12 bytes)
+- **n**: int32 (4 bytes)
+- **data**: binary (chunkSize, обычно 255KB)
 
 ---
 
