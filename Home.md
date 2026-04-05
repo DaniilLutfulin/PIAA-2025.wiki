@@ -5,29 +5,30 @@
 ---
 
 ### 1. Robots
+
 Коллекция хранит текущее состояние роботов, их принадлежность к группе, позицию и миссии.
 
-#### Поля
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **name**: string (~128 bytes)
-- **status**: string enum
+- **status**: string enum  
   (`idle`, `moving`, `charging`, `error`, `offline`) (~32 bytes)
 - **batteryLevel**: int32 (4 bytes)
 - **groupId**: ObjectId (12 bytes)
 - **groupName**: string (~128 bytes)
 - **model**: string (~128 bytes)
--  **lastKnownPosition**
-    - x: int (4 bytes) 
-    - y: int (4 bytes)  
+- **lastKnownPosition**
+  - x: int (4 bytes)
+  - y: int (4 bytes)
 - **currentTaskId**: ObjectId | null (12 bytes)
 - **currentTaskType**: string (128 bytes)
 - **comments**: string (512 bytes)
 - **createdAt**: date (8 bytes)
 - **updatedAt**: date (8 bytes)
 
-*Итого*: Robot ≈ 1120 bytes
+**Итого:** Robot ≈ 1120 bytes  
 
-#### Индексы
+**Индексы:**
 - `(lastKnownPosition.x ASC, lastKnownPosition.y ASC)`
 
 ---
@@ -36,17 +37,16 @@
 
 Коллекция групп роботов (логическая сегментация и управление приоритетами).
 
-#### Поля
-
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **name**: string (~128 bytes)
 - **description**: string (~512 bytes)
-- **status**: string enum 
+- **status**: string enum  
   (`active`, `inactive`, `paused`, `error`) (~32 bytes)
 - **createdAt**: date (8 bytes)
 - **updatedAt**: date (8 bytes)
 
-*Итого*: Group ≈ 700 bytes 
+**Итого:** Group ≈ 700 bytes  
 
 ---
 
@@ -54,24 +54,23 @@
 
 Коллекция треков движения роботов (история перемещений).
 
-#### Поля
-
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **robotId**: ObjectId (12 bytes)
 - **taskId**: ObjectId | null (12 bytes)
-- **point**: текущая точка
-  - **x**: int (4 bytes)
-  - **y**: int (4 bytes)
+- **point**
+  - x: int (4 bytes)
+  - y: int (4 bytes)
 - **speed**: double (8 bytes)
-- **target**:  - точка назначения
-    - **x**: int (4 bytes)
-    - **y**: int (4 bytes)
+- **target**
+  - x: int (4 bytes)
+  - y: int (4 bytes)
 - **timestamp**: date (8 bytes)
 
-*Итого*: Track ≈ 68 bytes
+**Итого:** Track ≈ 68 bytes  
 
-#### Индексы
-- `point.x ASC, point.y ASC`,
+**Индексы:**
+- `(point.x ASC, point.y ASC)`
 - `(robotId ASC, timestamp DESC)`
 
 ---
@@ -80,11 +79,11 @@
 
 Коллекция событий, генерируемых роботами (телеметрия, ошибки, статусы, уведомления).
 
-#### Поля
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **robotId**: ObjectId (12 bytes)
 - **taskId**: ObjectId | null (12 bytes)
-- **type**: string enum (~32 bytes)
+- **type**: string enum (~32 bytes)  
   (`battery_low`, `battery_critical`, `obstacle_detected`, `task_start`, `task_complete`, `task_failed`, `error`, `warning`, `info`, `position_update`, `status_change`)
 - **priority**: int (4 bytes)
 - **message**: string (~256 bytes)
@@ -93,11 +92,11 @@
   - y: int (4 bytes)
 - **timestamp**: date (8 bytes)
 
-*Итого*: Events ≈ 336 bytes
+**Итого:** Events ≈ 336 bytes  
 
-#### Индексы
-  * `(position.x ASC, position.y ASC)`
-  * `(robotId ASC, timestamp DESC)`
+**Индексы:**
+- `(position.x ASC, position.y ASC)`
+- `(robotId ASC, timestamp DESC)`
 
 ---
 
@@ -105,12 +104,12 @@
 
 Коллекция задач, назначаемых группам и роботам.
 
-#### Поля
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **name**: string (~128 bytes)
 - **groupId**: ObjectId (12 bytes)
 - **groupName**: string (128 bytes)
-- **executionRobots**: array of objects (~variable)
+- **executionRobots**: array of objects
   - robotId: ObjectId (12 bytes)
   - assignedAt: date (8 bytes)
   - removedAt: date | null (8 bytes)
@@ -124,10 +123,11 @@
 - **createdAt**: date (8 bytes)
 - **updatedAt**: date (8 bytes)
 
-*Итого*: Task  ≈ 248 + 60*10 + 8 * 250 = 2848 (пусть 10 роботов на миссию, маршрут из 250 точек)
+**Итого:**  
+Task ≈ 248 + 60×10 + 8×250 = **2848 bytes**
 
-#### Индексы
-  * `(groupId ASC, taskStatus ASC)`
+**Индексы:**
+- `(groupId ASC, taskStatus ASC)`
 
 ---
 
@@ -135,7 +135,7 @@
 
 Коллекция препятствий (зоны, полигоны, bounding boxes).
 
-#### Поля
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **points**: array of [int, int] (8 bytes per point)
 - **minX**: int (4 bytes)
@@ -147,10 +147,11 @@
 - **createdAt**: date (8 bytes)
 - **updatedAt**: date (8 bytes)
 
-*Итого*: Obstacle ≈ 205 + 160 = 365 bytes (Пусть средний полигон = 20 вершин)
+**Итого:**  
+Obstacle ≈ 205 + 160 = **365 bytes**
 
-#### Индексы
-  - `(minX ASC, maxX ASC, minY ASC, maxY ASC)`
+**Индексы:**
+- `(minX ASC, maxX ASC, minY ASC, maxY ASC)`
 
 ---
 
@@ -158,7 +159,7 @@
 
 Коллекция визуальных логов (ссылки на GridFS + координаты наблюдения).
 
-#### Поля
+**Поля:**
 - **_id**: ObjectId (12 bytes)
 - **robotId**: ObjectId (12 bytes)
 - **taskId**: ObjectId | null (12 bytes)
@@ -169,9 +170,10 @@
   - y: int (4 bytes)
 - **description**: string (~256 bytes)
 - **createdAt**: date (8 bytes)
-*Итого*: Metadata ≈ 349 bytes
 
-#### Индексы
+**Итого:** Metadata ≈ 349 bytes  
+
+**Индексы:**
 - `(robotId ASC)`
 - `(timestamp DESC)`
 - `(position.x ASC, position.y ASC)`
@@ -183,28 +185,23 @@
 
 Используется для хранения бинарных данных (изображений).
 
-#### Структура
-
-MongoDB создаёт две коллекции:
-
+**Структура:**
 - `fs.files`
 - `fs.chunks`
 
-#### fs.files
-
+**fs.files:**
 - **length**: int64 (8 bytes)
 - **chunkSize**: int32 (4 bytes)
 - **uploadDate**: date (8 bytes)
 - **filename**: string (~128 bytes)
 - **metadata**: object (variable)
 
-*Итого*: ≈ 1MB
+**Итого:** ≈ 1 MB  
 
-#### fs.chunks
-
+**fs.chunks:**
 - **files_id**: ObjectId (12 bytes)
 - **n**: int32 (4 bytes)
-- **data**: binary (chunkSize, обычно 255KB)
+- **data**: binary (~255 KB)
 
 ---
 ## Оценка объема информации, хранимой в модели
