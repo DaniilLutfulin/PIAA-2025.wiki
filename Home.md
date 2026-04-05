@@ -45,6 +45,7 @@
 - **updatedAt**: date (8 bytes)
 
 *Итого*: Group ≈ 700 bytes 
+
 ---
 
 ### 3. Tracks
@@ -78,17 +79,17 @@
 Коллекция событий, генерируемых роботами (телеметрия, ошибки, статусы, уведомления).
 
 #### Поля
-* **_id**: ObjectId (12 bytes)
-* **robotId**: ObjectId (12 bytes)
-* **taskId**: ObjectId | null (12 bytes)
-* **type**: string enum (~32 bytes)
+- **_id**: ObjectId (12 bytes)
+- **robotId**: ObjectId (12 bytes)
+- **taskId**: ObjectId | null (12 bytes)
+- **type**: string enum (~32 bytes)
   (`battery_low`, `battery_critical`, `obstacle_detected`, `task_start`, `task_complete`, `task_failed`, `error`, `warning`, `info`, `position_update`, `status_change`)
-* **priority**: int (4 bytes)
-* **message**: string (~256 bytes)
-* **position**
-  * x: int (4 bytes)
-  * y: int (4 bytes)
-* **timestamp**: date (8 bytes)
+- **priority**: int (4 bytes)
+- **message**: string (~256 bytes)
+- **position**
+  - x: int (4 bytes)
+  - y: int (4 bytes)
+- **timestamp**: date (8 bytes)
 
 *Итого*: Events ≈ 336 bytes
 
@@ -108,9 +109,7 @@
 * **groupId**: ObjectId (12 bytes)
 * **groupName**: string (128 bytes)
 * **executionRobots**: array of objects (~variable)
-
-  Каждый элемент:
-
+Каждый элемент:
   * robotId: ObjectId (12 bytes)
   * assignedAt: date (8 bytes)
   * removedAt: date | null (8 bytes)
