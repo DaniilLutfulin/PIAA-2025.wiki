@@ -441,7 +441,7 @@ db.robots.insertOne({
 ### Назначение задачи роботам
 
 ```python
-#### 1. создаём задачу для группы
+# 1. создаём задачу для группы
 db.tasks.insertOne({
   name: "New Mission",
   groupId: ObjectId("GROUP_ID"),
@@ -455,10 +455,10 @@ db.tasks.insertOne({
   updatedAt: new Date()
 })
 
-#### 2. получаем роботов группы
+# 2. получаем роботов группы
 db.robots.find({ groupId: ObjectId("GROUP_ID") })
 
-#### 3. назначаем задачу всем роботам группы
+# 3. назначаем задачу всем роботам группы
 db.robots.updateMany(
   { groupId: ObjectId("GROUP_ID") },
   {
@@ -469,7 +469,7 @@ db.robots.updateMany(
   }
 )
 
-#### 4. добавляем роботов в задачу
+# 4. добавляем роботов в задачу
 db.tasks.updateOne(
   { _id: ObjectId("TASK_ID") },
   {
@@ -522,7 +522,6 @@ db.visual_logs.find({
 * Сложность: O(log N)
 * Коллекции: visual_logs
 
-```
 
 # Реляционная модель
 
