@@ -527,11 +527,11 @@ db.visual_logs.find({
 
 ---
 
-# 2. SQL схема (DDL) + оценка размера таблиц
+## Описание назначений коллекций, типов данных и оценка памяти полей
 
 ---
 
-## 2.1 Groups
+### Groups
 
 CREATE TABLE groups (
     id UUID PRIMARY KEY,        -- 16 B
@@ -546,7 +546,7 @@ CREATE TABLE groups (
 
 ---
 
-## 2.2 Robots
+### Robots
 
 CREATE TABLE robots (
     id UUID PRIMARY KEY,                     -- 16 B
@@ -567,7 +567,7 @@ CREATE TABLE robots (
 
 ---
 
-## 2.3 Tracks
+### Tracks
 
 CREATE TABLE tracks (
     id UUID PRIMARY KEY,              -- 16 B
@@ -584,7 +584,7 @@ CREATE TABLE tracks (
 
 ---
 
-## 2.4 Events
+### Events
 
 CREATE TABLE events (
     id UUID PRIMARY KEY,              -- 16 B
@@ -602,7 +602,7 @@ CREATE TABLE events (
 
 ---
 
-## 2.5 Tasks
+### Tasks
 
 CREATE TABLE tasks (
     id UUID PRIMARY KEY,              -- 16 B
@@ -620,7 +620,7 @@ CREATE TABLE tasks (
 
 ---
 
-## 2.6 Task_Robots
+### Task_Robots
 
 CREATE TABLE task_robots (
     task_id UUID REFERENCES tasks(id),   -- 16 B
@@ -634,7 +634,7 @@ CREATE TABLE task_robots (
 
 ---
 
-## 2.7 Task_Routes
+### Task_Routes
 
 CREATE TABLE task_routes (
     task_id UUID REFERENCES tasks(id), -- 16 B
@@ -648,7 +648,7 @@ CREATE TABLE task_routes (
 
 ---
 
-## 2.8 Obstacles
+### Obstacles
 
 CREATE TABLE obstacles (
     id UUID PRIMARY KEY,      -- 16 B
@@ -665,7 +665,7 @@ CREATE TABLE obstacles (
 
 ---
 
-## 2.9 Obstacle Points
+### Obstacle Points
 
 CREATE TABLE obstacle_points (
     obstacle_id UUID REFERENCES obstacles(id), -- 16 B
@@ -679,7 +679,7 @@ CREATE TABLE obstacle_points (
 
 ---
 
-## 2.10 Visual Logs
+### Visual Logs
 
 CREATE TABLE visual_logs (
     id UUID PRIMARY KEY,               -- 16 B
@@ -695,7 +695,7 @@ CREATE TABLE visual_logs (
 
 ---
 
-## 2.11 Photos
+### Photos
 
 CREATE TABLE photos (
     id UUID PRIMARY KEY,              -- 16 B
@@ -710,12 +710,9 @@ CREATE TABLE photos (
 
 ---
 
+## 3. Оценка объема данных
 
-
-# 3. Оценка объема данных
-
-
-## Обозначения
+### Обозначения
 
 - **T** — количество track-точек (ключевая переменная)
 - **M** — количество задач (missions)
@@ -731,7 +728,7 @@ CREATE TABLE photos (
 
 ---
 
-## Размер одной записи
+### Размер одной записи
 
 | Таблица | Размер |
 |--------|--------|
@@ -747,11 +744,9 @@ CREATE TABLE photos (
 | visual_logs | 320 B |
 | photos (с изображением) | 1,048,888 B |
 
----
 
-## Связи и зависимости
 
-Допущения (аналогично нереляционной модели):
+Допущения:
 
 - 1 миссия = **250 track-точек**
 - 1 миссия = **1 группа**
@@ -865,3 +860,10 @@ S(T) = 42278.328T + 72{,}900
 **Остальные данные** = 232.868T
 
 ---
+***
+
+***
+
+***
+
+***
