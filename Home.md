@@ -111,7 +111,6 @@
 - **groupId**: ObjectId (12 bytes)
 - **groupName**: string (128 bytes)
 - **executionRobots**: array of objects (~variable)
-Каждый элемент:
   - robotId: ObjectId (12 bytes)
   - assignedAt: date (8 bytes)
   - removedAt: date | null (8 bytes)
