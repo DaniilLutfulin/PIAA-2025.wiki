@@ -537,7 +537,7 @@ CREATE TABLE groups (
     created_at TIMESTAMP,       -- 8 B
     updated_at TIMESTAMP        -- 8 B
 );
-
+```
 Итого: ≈ 688 B
 
 ---
