@@ -520,17 +520,16 @@ db.visual_logs.find({
 * Сложность: O(log N)
 * Коллекции: visual_logs
 
+---
 
 # Реляционная модель
 
----
-
 ## Описание назначений коллекций, типов данных и оценка памяти полей
 
----
 
 ### Groups
 
+```sql
 CREATE TABLE groups (
     id UUID PRIMARY KEY,        -- 16 B
     name VARCHAR(128),          -- ~128 B
@@ -539,6 +538,7 @@ CREATE TABLE groups (
     created_at TIMESTAMP,       -- 8 B
     updated_at TIMESTAMP        -- 8 B
 );
+````
 
 Итого: ≈ 688 B
 
@@ -546,20 +546,22 @@ CREATE TABLE groups (
 
 ### Robots
 
+```sql
 CREATE TABLE robots (
-    id UUID PRIMARY KEY,                     -- 16 B
-    name VARCHAR(128),                       -- ~128 B
-    status VARCHAR(16),                      -- ~16 B
-    battery_level INT,                       -- 4 B
-    group_id UUID REFERENCES groups(id),     -- 16 B
-    model VARCHAR(128),                      -- ~128 B
-    pos_x INT,                               -- 4 B
-    pos_y INT,                               -- 4 B
-    current_task_id UUID REFERENCES tasks(id), -- 16 B
-    comments VARCHAR(512),                   -- 512 B
-    created_at TIMESTAMP,                    -- 8 B
-    updated_at TIMESTAMP                     -- 8 B
+    id UUID PRIMARY KEY,
+    name VARCHAR(128),
+    status VARCHAR(16),
+    battery_level INT,
+    group_id UUID REFERENCES groups(id),
+    model VARCHAR(128),
+    pos_x INT,
+    pos_y INT,
+    current_task_id UUID REFERENCES tasks(id),
+    comments VARCHAR(512),
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
 );
+```
 
 Итого: ≈ 860 B
 
@@ -567,34 +569,39 @@ CREATE TABLE robots (
 
 ### Tracks
 
+```sql
 CREATE TABLE tracks (
-    id UUID PRIMARY KEY,              -- 16 B
-    robot_id UUID REFERENCES robots(id), -- 16 B
-    task_id UUID REFERENCES tasks(id),    -- 16 B
-    x INT,                            -- 4 B
-    y INT,                            -- 4 B
-    speed DOUBLE PRECISION,           -- 8 B
-    target_x INT,                     -- 4 B
-    target_y INT,                     -- 4 B
-    timestamp TIMESTAMP               -- 8 B
+    id UUID PRIMARY KEY,
+    robot_id UUID REFERENCES robots(id),
+    task_id UUID REFERENCES tasks(id),
+    x INT,
+    y INT,
+    speed DOUBLE PRECISION,
+    target_x INT,
+    target_y INT,
+    timestamp TIMESTAMP
 );
+```
+
 Итого: ≈ 80 B
 
 ---
 
 ### Events
 
+```sql
 CREATE TABLE events (
-    id UUID PRIMARY KEY,              -- 16 B
-    robot_id UUID REFERENCES robots(id), -- 16 B
-    task_id UUID REFERENCES tasks(id),    -- 16 B
-    type VARCHAR(32),                 -- ~32 B
-    priority INT,                     -- 4 B
-    message VARCHAR(256),             -- ~256 B
-    pos_x INT,                        -- 4 B
-    pos_y INT,                        -- 4 B
-    timestamp TIMESTAMP               -- 8 B
+    id UUID PRIMARY KEY,
+    robot_id UUID REFERENCES robots(id),
+    task_id UUID REFERENCES tasks(id),
+    type VARCHAR(32),
+    priority INT,
+    message VARCHAR(256),
+    pos_x INT,
+    pos_y INT,
+    timestamp TIMESTAMP
 );
+```
 
 Итого: ≈ 356 B
 
@@ -602,17 +609,19 @@ CREATE TABLE events (
 
 ### Tasks
 
+```sql
 CREATE TABLE tasks (
-    id UUID PRIMARY KEY,              -- 16 B
-    name VARCHAR(128),                -- ~128 B
-    group_id UUID REFERENCES groups(id), -- 16 B
-    type VARCHAR(32),                 -- ~32 B
-    status VARCHAR(32),               -- ~32 B
-    start_time TIMESTAMP,             -- 8 B
-    end_time TIMESTAMP,               -- 8 B
-    created_at TIMESTAMP,             -- 8 B
-    updated_at TIMESTAMP              -- 8 B
+    id UUID PRIMARY KEY,
+    name VARCHAR(128),
+    group_id UUID REFERENCES groups(id),
+    type VARCHAR(32),
+    status VARCHAR(32),
+    start_time TIMESTAMP,
+    end_time TIMESTAMP,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
 );
+```
 
 Итого: ≈ 288 B
 
@@ -620,27 +629,32 @@ CREATE TABLE tasks (
 
 ### Task_Robots
 
+```sql
 CREATE TABLE task_robots (
-    task_id UUID REFERENCES tasks(id),   -- 16 B
-    robot_id UUID REFERENCES robots(id), -- 16 B
-    status VARCHAR(16),                 -- ~16 B
-    assigned_at TIMESTAMP,              -- 8 B
-    removed_at TIMESTAMP,               -- 8 B
+    task_id UUID REFERENCES tasks(id),
+    robot_id UUID REFERENCES robots(id),
+    status VARCHAR(16),
+    assigned_at TIMESTAMP,
+    removed_at TIMESTAMP,
     PRIMARY KEY (task_id, robot_id)
 );
+```
+
 Итого: ≈ 64 B
 
 ---
 
 ### Task_Routes
 
+```sql
 CREATE TABLE task_routes (
-    task_id UUID REFERENCES tasks(id), -- 16 B
-    point_order INT,                   -- 4 B
-    x INT,                             -- 4 B
-    y INT,                             -- 4 B
+    task_id UUID REFERENCES tasks(id),
+    point_order INT,
+    x INT,
+    y INT,
     PRIMARY KEY (task_id, point_order)
 );
+```
 
 Итого: ≈ 28 B
 
@@ -648,16 +662,18 @@ CREATE TABLE task_routes (
 
 ### Obstacles
 
+```sql
 CREATE TABLE obstacles (
-    id UUID PRIMARY KEY,      -- 16 B
-    name VARCHAR(128),        -- ~128 B
-    min_x INT,               -- 4 B
-    max_x INT,               -- 4 B
-    min_y INT,               -- 4 B
-    max_y INT,               -- 4 B
-    active BOOLEAN,          -- 1 B
-    created_at TIMESTAMP     -- 8 B
+    id UUID PRIMARY KEY,
+    name VARCHAR(128),
+    min_x INT,
+    max_x INT,
+    min_y INT,
+    max_y INT,
+    active BOOLEAN,
+    created_at TIMESTAMP
 );
+```
 
 Итого: ≈ 169 B
 
@@ -665,13 +681,15 @@ CREATE TABLE obstacles (
 
 ### Obstacle Points
 
+```sql
 CREATE TABLE obstacle_points (
-    obstacle_id UUID REFERENCES obstacles(id), -- 16 B
-    point_order INT,                          -- 4 B
-    x INT,                                    -- 4 B
-    y INT,                                    -- 4 B
+    obstacle_id UUID REFERENCES obstacles(id),
+    point_order INT,
+    x INT,
+    y INT,
     PRIMARY KEY (obstacle_id, point_order)
 );
+```
 
 Итого: ≈ 28 B
 
@@ -679,15 +697,17 @@ CREATE TABLE obstacle_points (
 
 ### Visual Logs
 
+```sql
 CREATE TABLE visual_logs (
-    id UUID PRIMARY KEY,               -- 16 B
-    robot_id UUID REFERENCES robots(id), -- 16 B
-    task_id UUID REFERENCES tasks(id),   -- 16 B
-    x INT,                             -- 4 B
-    y INT,                             -- 4 B
-    description VARCHAR(256),          -- ~256 B
-    created_at TIMESTAMP               -- 8 B
+    id UUID PRIMARY KEY,
+    robot_id UUID REFERENCES robots(id),
+    task_id UUID REFERENCES tasks(id),
+    x INT,
+    y INT,
+    description VARCHAR(256),
+    created_at TIMESTAMP
 );
+```
 
 Итого: ≈ 320 B
 
@@ -695,18 +715,18 @@ CREATE TABLE visual_logs (
 
 ### Photos
 
+```sql
 CREATE TABLE photos (
-    id UUID PRIMARY KEY,              -- 16 B
-    robot_id UUID REFERENCES robots(id), -- 16 B
-    task_id UUID REFERENCES tasks(id),   -- 16 B
-    image BYTEA,                      -- ~1,048,576 B
-    description VARCHAR(256),        -- ~256 B
-    created_at TIMESTAMP             -- 8 B
+    id UUID PRIMARY KEY,
+    robot_id UUID REFERENCES robots(id),
+    task_id UUID REFERENCES tasks(id),
+    image BYTEA,
+    description VARCHAR(256),
+    created_at TIMESTAMP
 );
+```
 
 Итого: ≈ 1,048,888 B
-
----
 
 ## Оценка объема информации, хранимой в модели
 
@@ -769,18 +789,16 @@ CREATE TABLE photos (
 **Выражение через T**
 
 $$
-M = \frac{T}{250}
-G = \frac{T}{250}
-R = \frac{T}{25}
-E = \frac{T}{5}
-P = \frac{T}{25}
-L = \frac{T}{25}
-TR = \frac{T}{25}
-TP = T
+M = \frac{T}{250},
+G = \frac{T}{250},
+R = \frac{T}{25},
+E = \frac{T}{5},
+P = \frac{T}{25},
+L = \frac{T}{25},
+TR = \frac{T}{25},
+TP = T,
 OP = 2000
 $$
-
----
 
 **Общая формула объема**
 
@@ -789,8 +807,6 @@ S =
 860R + 688G + 80T + 356E + 288M + 64TR + 28TP + 169O + 28OP + 320L + 1{,}048{,}888P
 $$
 
----
-
 **Подстановка**
 
 $$
@@ -798,7 +814,6 @@ S =
 860\frac{T}{25} + 688\frac{T}{250} + 80T + 356\frac{T}{5} + 288\frac{T}{250} + 64\frac{T}{25} + 28T + 169 \cdot 100 + 28 \cdot 2000 + 320\frac{T}{25} + 1{,}048{,}888\frac{T}{25}
 $$
 
----
 
 **Упрощение коэффициентов**
 
@@ -818,7 +833,6 @@ $$
 \frac{1{,}048{,}888}{25} = 41{,}955.52
 $$
 
----
 
 **Константа**
 
@@ -834,8 +848,6 @@ $$
 \text{Const} = 72{,}900
 $$
 
----
-
 **Итоговая формула**
 
 $$
@@ -847,17 +859,7 @@ $$
 S(T) = 42{,}188.384T + 72{,}900
 $$
 
----
+**Итог**
 
-**Разделение вклада**
-
-- Фото:
-$$
-41{,}955.52T
-$$
-
-- Остальные данные:
-$$
-232.864T
-$$
-***
+- Фото: 41955.52T
+- Остальные данные: 232.864T
